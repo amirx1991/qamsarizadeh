@@ -32,7 +32,7 @@ docker compose logs -f
 ## Updating content
 
 - Use Django admin at `/admin/` for profile, journey, projects, GitHub pinning, and CV uploads. Changes are picked up by Next.js within 5 minutes (fetch cache), or immediately after `docker compose restart frontend`.
-- The bundled `qamsari-cv.pdf` is copied into the media volume and registered as the current CV only when the database has no CV records. This also repairs an existing deployment with a persistent database/media volume but no CV; pull the update and run `docker compose up -d --build backend`.
+- The bundled `qamsari-cv.pdf` is copied into the media volume and registered as the current CV only when the database has no current CV. This also repairs an existing deployment with persistent volumes but no active CV; pull the update and run `docker compose up -d --build backend`.
 - Sync GitHub repos: `docker compose exec backend python manage.py sync_github_repos`
 
 ## Common commands

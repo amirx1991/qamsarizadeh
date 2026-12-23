@@ -34,13 +34,22 @@ class SeedDefaultCvCommandTests(TestCase):
         self.assertEqual(document.file.name, "cv/qamsari-cv.pdf")
         self.assertTrue(document.is_current)
 
-    def test_does_not_replace_existing_cv_records(self):
-        existing = CvDocument.objects.create(
+    def test_seeds_bundled_cv_if_existing_records_are_all_archived(self):
+        CvDocument.objects.create(
             file="cv/archived.pdf",
             is_current=False,
         )
 
-        call_command("seed_default_cv", verbosity=0)
+        with TemporaryDirectory() as media_root:
+            cv_path = Path(media_root) / "cv" / "qamsari-cv.pdf"
+            cv_path.parent.mkdir()
+            cv_path.write_bytes(b"%PDF-test")
 
-        self.assertEqual(CvDocument.objects.count(), 1)
-        self.assertFalse(CvDocument.objects.get(pk=existing.pk).is_current)
+            with override_settings(MEDIA_ROOT=media_root):
+                call_command("seed_default_cv", verbosity=0)
+
+        self.assertEqual(CvDocument.objects.count(), 2)
+        self.assertEqual(
+            CvDocument.objects.get(is_current=True).file.name,
+            "cv/qamsari-cv.pdf",
+        )

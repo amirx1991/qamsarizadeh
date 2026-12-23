@@ -7,11 +7,11 @@ from api.models import CvDocument
 
 
 class Command(BaseCommand):
-    help = "Register the bundled CV if no CV records exist yet."
+    help = "Register the bundled CV if no current CV exists yet."
 
     def handle(self, *args, **options):
-        if CvDocument.objects.exists():
-            self.stdout.write("CV records already exist; leaving them unchanged.")
+        if CvDocument.objects.filter(is_current=True).exists():
+            self.stdout.write("A current CV already exists; leaving it unchanged.")
             return
 
         relative_path = Path("cv/qamsari-cv.pdf")
