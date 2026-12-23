@@ -1,0 +1,419 @@
+@import "tailwindcss";
+
+:root {
+  --background: #050508;
+  --foreground: #f4f4f5;
+  --muted: #9ca3af;
+  --border: rgba(255, 255, 255, 0.08);
+  --surface: rgba(255, 255, 255, 0.03);
+  --glass: rgba(12, 14, 22, 0.72);
+  --accent: #5eead4;
+  --accent-secondary: #c4b5fd;
+  --accent-foreground: #042f2e;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-surface: var(--surface);
+  --color-glass: var(--glass);
+  --color-accent: var(--accent);
+  --color-accent-secondary: var(--accent-secondary);
+  --color-accent-foreground: var(--accent-foreground);
+  --font-sans: var(--font-syne);
+  --font-display: var(--font-syne);
+  --font-mono: var(--font-jetbrains);
+  --shadow-glow: 0 0 80px -20px color-mix(in oklab, var(--accent) 45%, transparent);
+  --shadow-glow-violet: 0 0 70px -18px color-mix(in oklab, var(--accent-secondary) 40%, transparent);
+}
+
+@utility bg-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 90% 60% at 50% 0%, black, transparent);
+}
+
+@utility bg-gradient-radial {
+  background:
+    radial-gradient(
+      1000px circle at 70% -20%,
+      color-mix(in oklab, var(--accent-secondary) 18%, transparent),
+      transparent 50%
+    ),
+    radial-gradient(
+      800px circle at 0% 40%,
+      color-mix(in oklab, var(--accent) 12%, transparent),
+      transparent 45%
+    );
+}
+
+@utility text-gradient {
+  color: var(--accent);
+  background-image: linear-gradient(
+    135deg,
+    var(--accent),
+    var(--accent-secondary) 55%,
+    #f0abfc
+  );
+  background-size: 100%;
+  background-repeat: no-repeat;
+}
+
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .text-gradient {
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+}
+
+@utility shadow-glow {
+  box-shadow: var(--shadow-glow);
+}
+
+@utility shadow-glow-violet {
+  box-shadow: var(--shadow-glow-violet);
+}
+
+@utility glass-card {
+  border: 1px solid var(--border);
+  background: linear-gradient(
+    145deg,
+    color-mix(in oklab, white 6%, transparent),
+    color-mix(in oklab, white 2%, transparent)
+  );
+  backdrop-filter: blur(20px);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.06),
+    0 20px 50px -24px rgba(0, 0, 0, 0.9);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-syne), system-ui, sans-serif;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Fun loading screen (pure CSS, works before any JS hydrates)       */
+/* ------------------------------------------------------------------ */
+
+.fun-loader {
+  isolation: isolate;
+}
+
+.fun-grid {
+  position: absolute;
+  inset: -48px;
+  background-image:
+    linear-gradient(rgba(94, 234, 212, 0.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(196, 181, 253, 0.09) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 75% 65% at 50% 50%, black, transparent);
+  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 50%, black, transparent);
+  animation: fun-grid-drift 12s linear infinite;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+@keyframes fun-grid-drift {
+  to {
+    transform: translate3d(48px, 48px, 0);
+  }
+}
+
+.fun-blob {
+  position: absolute;
+  width: min(65vw, 430px);
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  filter: blur(75px);
+  opacity: 0.42;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.fun-blob-a {
+  top: -14%;
+  left: -10%;
+  background: radial-gradient(circle, #5eead4, transparent 66%);
+  animation: fun-float-a 9s ease-in-out infinite alternate;
+}
+
+.fun-blob-b {
+  right: -12%;
+  bottom: -18%;
+  background: radial-gradient(circle, #c4b5fd, transparent 66%);
+  animation: fun-float-b 11s ease-in-out infinite alternate;
+}
+
+@keyframes fun-float-a {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(44px, 34px, 0) scale(1.12);
+  }
+}
+
+@keyframes fun-float-b {
+  from {
+    transform: translate3d(0, 0, 0) scale(1.05);
+  }
+  to {
+    transform: translate3d(-40px, -30px, 0) scale(0.94);
+  }
+}
+
+.fun-sticker {
+  position: absolute;
+  font-size: clamp(1.4rem, 4vw, 2.4rem);
+  opacity: 0.9;
+  filter: drop-shadow(0 0 18px rgba(94, 234, 212, 0.35));
+  animation: fun-drift 6.5s ease-in-out infinite alternate;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.fun-sticker-1 {
+  top: 11%;
+  left: 9%;
+  animation-duration: 6.2s;
+}
+
+.fun-sticker-2 {
+  top: 15%;
+  right: 10%;
+  animation-duration: 7.4s;
+  animation-delay: -1.6s;
+}
+
+.fun-sticker-3 {
+  bottom: 16%;
+  left: 12%;
+  animation-duration: 5.8s;
+  animation-delay: -2.4s;
+}
+
+.fun-sticker-4 {
+  right: 12%;
+  bottom: 14%;
+  animation-duration: 7.1s;
+  animation-delay: -0.8s;
+}
+
+.fun-sticker-5 {
+  top: 46%;
+  left: 5%;
+  animation-duration: 6.8s;
+  animation-delay: -3.1s;
+}
+
+.fun-sticker-6 {
+  top: 44%;
+  right: 5%;
+  animation-duration: 5.4s;
+  animation-delay: -1.2s;
+}
+
+@keyframes fun-drift {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(-10deg) scale(0.92);
+  }
+  50% {
+    transform: translate3d(10px, -20px, 0) rotate(9deg) scale(1.1);
+  }
+  100% {
+    transform: translate3d(-6px, 8px, 0) rotate(-4deg) scale(0.98);
+  }
+}
+
+.fun-orbit {
+  position: relative;
+  display: grid;
+  width: 7rem;
+  height: 7rem;
+  place-items: center;
+}
+
+.fun-orbit-track {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 1px dashed rgba(94, 234, 212, 0.4);
+  animation: fun-spin 9s linear infinite;
+}
+
+.fun-orbit-emoji {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  font-size: 1.8rem;
+  animation: fun-spin 3.2s linear infinite;
+  will-change: transform;
+}
+
+.fun-orbit-core {
+  display: grid;
+  width: 4rem;
+  height: 4rem;
+  place-items: center;
+  border-radius: 1.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: linear-gradient(145deg, rgba(94, 234, 212, 0.22), rgba(196, 181, 253, 0.16));
+  box-shadow:
+    0 0 42px -8px rgba(94, 234, 212, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  font-size: 1.8rem;
+  animation: fun-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes fun-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes fun-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+}
+
+.fun-letter {
+  animation: fun-bounce 1.15s cubic-bezier(0.28, 0.84, 0.42, 1) infinite;
+  will-change: transform;
+}
+
+@keyframes fun-bounce {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  30% {
+    transform: translateY(-0.45em) rotate(-7deg) scale(1.06);
+  }
+  55% {
+    transform: translateY(0.07em) rotate(4deg) scale(0.98);
+  }
+  72% {
+    transform: translateY(-0.08em) rotate(-1deg);
+  }
+}
+
+.fun-message {
+  opacity: 0;
+  animation: fun-message 4.6s ease-in-out infinite;
+  will-change: opacity, transform;
+}
+
+@keyframes fun-message {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  5%,
+  22% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  27%,
+  100% {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+.fun-bar {
+  position: relative;
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.fun-bar-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -45%;
+  width: 42%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #5eead4, #c4b5fd, #f0abfc, #5eead4);
+  background-size: 300% 100%;
+  box-shadow: 0 0 18px rgba(94, 234, 212, 0.55);
+  animation:
+    fun-bar-slide 1.35s cubic-bezier(0.65, 0, 0.35, 1) infinite,
+    fun-bar-hue 2.4s linear infinite;
+  will-change: left, background-position;
+}
+
+@keyframes fun-bar-slide {
+  0% {
+    left: -45%;
+  }
+  100% {
+    left: 103%;
+  }
+}
+
+@keyframes fun-bar-hue {
+  to {
+    background-position: 300% 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .fun-sticker-5,
+  .fun-sticker-6 {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fun-grid,
+  .fun-blob,
+  .fun-sticker,
+  .fun-orbit-track,
+  .fun-orbit-emoji,
+  .fun-orbit-core,
+  .fun-letter,
+  .fun-bar-fill {
+    animation: none !important;
+  }
+
+  .fun-message {
+    animation: none !important;
+    opacity: 0;
+  }
+
+  .fun-message:first-child {
+    opacity: 1;
+  }
+
+  .fun-bar-fill {
+    left: 29%;
+  }
+}

@@ -1,0 +1,439 @@
+@font-face {
+  font-family: "Noto Serif";
+  src: url("file:///usr/share/fonts/truetype/noto/NotoSerif-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+}
+@font-face {
+  font-family: "Noto Serif";
+  src: url("file:///usr/share/fonts/truetype/noto/NotoSerif-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+}
+@font-face {
+  font-family: "Noto Serif";
+  src: url("file:///usr/share/fonts/truetype/noto/NotoSerif-Italic.ttf") format("truetype");
+  font-weight: 400;
+  font-style: italic;
+}
+@font-face {
+  font-family: "Noto Sans";
+  src: url("file:///usr/share/fonts/truetype/noto/NotoSans-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+}
+@font-face {
+  font-family: "Noto Sans";
+  src: url("file:///usr/share/fonts/truetype/noto/NotoSans-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+}
+@font-face {
+  font-family: "Noto Naskh";
+  src: url("file:///usr/share/fonts/truetype/noto/NotoNaskhArabic-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+}
+@font-face {
+  font-family: "Noto Naskh";
+  src: url("file:///usr/share/fonts/truetype/noto/NotoNaskhArabic-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+}
+
+:root {
+  --ink: #1c1915;
+  --muted: #5c574e;
+  --soft: #8a8378;
+  --line: #d9d2c6;
+  --paper: #f6f3ec;
+  --green: #1b3a2f;
+  --green-2: #2c5a48;
+}
+
+* { box-sizing: border-box; }
+
+@page {
+  size: A4;
+  margin: 0;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: white;
+  color: var(--ink);
+  font-family: "Noto Sans", sans-serif;
+  font-size: 10pt;
+  line-height: 1.42;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+body {
+  width: 210mm;
+}
+
+.spine {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 7mm;
+  background: var(--green);
+  z-index: 2;
+}
+
+.foot {
+  position: fixed;
+  left: 16mm;
+  right: 13mm;
+  bottom: 6mm;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 8pt;
+  letter-spacing: 0.04em;
+  color: var(--soft);
+  z-index: 2;
+}
+
+.foot b {
+  font-weight: 700;
+  color: var(--green);
+  letter-spacing: 0.08em;
+}
+
+.sheet {
+  padding: 13mm 13mm 16mm 16mm;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.mast {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6mm;
+  padding-bottom: 4.2mm;
+  border-bottom: 0.7pt solid var(--green);
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 5mm;
+  min-width: 0;
+}
+
+.portrait {
+  width: 26mm;
+  height: 26mm;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center 12%;
+  flex: 0 0 auto;
+  border: 0.7pt solid var(--green);
+}
+
+.kicker {
+  margin: 0 0 1.4mm;
+  font-size: 8pt;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--green-2);
+}
+
+h1 {
+  margin: 0;
+  font-family: "Noto Serif", serif;
+  font-size: 24.5pt;
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.015em;
+}
+
+.years {
+  margin: 2.2mm 0 0;
+  font-size: 10pt;
+  color: var(--muted);
+}
+
+.years strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.contact {
+  margin: 0;
+  text-align: right;
+  font-size: 8.6pt;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.contact a { color: var(--green-2); }
+
+.profile {
+  margin: 4.2mm 0 0;
+  font-size: 10.15pt;
+  line-height: 1.48;
+}
+
+.profile p { margin: 0; }
+
+h2 {
+  margin: 5.4mm 0 2.6mm;
+  padding-bottom: 1.2mm;
+  border-bottom: 0.4pt solid var(--line);
+  font-size: 8pt;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--green);
+  break-after: avoid;
+}
+
+.skills {
+  display: grid;
+  grid-template-columns: 32mm 1fr;
+  gap: 1.15mm 4mm;
+  margin: 0;
+}
+
+.skills dt {
+  margin: 0;
+  font-size: 8pt;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--green-2);
+}
+
+.skills dd {
+  margin: 0;
+  font-size: 9.6pt;
+  color: var(--ink);
+}
+
+.job, .project, .edu {
+  break-inside: avoid;
+  margin: 0 0 3.6mm;
+}
+
+.job {
+  display: grid;
+  grid-template-columns: 30mm 1fr;
+  column-gap: 4mm;
+}
+
+.when {
+  padding-top: 0.7mm;
+  font-size: 8.4pt;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.role {
+  margin: 0;
+  font-family: "Noto Serif", serif;
+  font-size: 12pt;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.org {
+  margin: 0.5mm 0 0;
+  font-size: 9.5pt;
+  color: var(--ink);
+}
+
+.org .place { color: var(--muted); }
+
+.fa {
+  display: inline-block;
+  margin-top: 0.4mm;
+  font-family: "Noto Naskh", serif;
+  font-size: 11pt;
+  line-height: 1.4;
+  color: var(--green);
+}
+
+.context {
+  margin: 1.1mm 0 1.2mm;
+  font-size: 9.3pt;
+  font-style: italic;
+  font-family: "Noto Serif", serif;
+  color: var(--muted);
+}
+
+ul {
+  margin: 1.3mm 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  position: relative;
+  margin: 0 0 1.05mm;
+  padding-left: 3.4mm;
+  font-size: 9.7pt;
+  line-height: 1.4;
+}
+
+li:last-child { margin-bottom: 0; }
+
+li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 1.65mm;
+  width: 1.25mm;
+  height: 1.25mm;
+  background: var(--green);
+}
+
+.project-top, .edu-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6mm;
+}
+
+.project h3, .edu h3 {
+  margin: 0;
+  font-family: "Noto Serif", serif;
+  font-size: 11.5pt;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.meta {
+  flex: 0 0 auto;
+  font-size: 8.4pt;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.stack {
+  margin: 0.7mm 0 0;
+  font-size: 8.5pt;
+  letter-spacing: 0.01em;
+  color: var(--green-2);
+}
+
+/* Cover letter */
+.letter .mast { align-items: flex-end; }
+
+.letter .sheet {
+  min-height: 297mm;
+  padding-top: 16mm;
+}
+
+.letter h1 { font-size: 22pt; }
+
+.salute {
+  margin: 9mm 0 0;
+  font-family: "Noto Serif", serif;
+  font-size: 12pt;
+}
+
+.letter-body p {
+  margin: 4.6mm 0 0;
+  font-family: "Noto Serif", serif;
+  font-size: 12.4pt;
+  line-height: 1.58;
+}
+
+.sign {
+  margin-top: 8mm;
+  font-family: "Noto Serif", serif;
+}
+
+.sign .name {
+  margin: 0;
+  font-size: 13pt;
+  font-weight: 700;
+}
+
+.sign .lines {
+  margin: 1.2mm 0 0;
+  font-family: "Noto Sans", sans-serif;
+  font-size: 9pt;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.page-two {
+  break-before: page;
+  height: 297mm;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+}
+
+.page-two .project {
+  margin: 0 0 5.5mm;
+  padding: 3.2mm 4mm 3.4mm 4.2mm;
+  border: 0.45pt solid var(--line);
+  border-left: 2pt solid var(--green);
+  background: #fff;
+}
+
+.page-two .project li,
+.page-two .edu li {
+  font-size: 10.15pt;
+  line-height: 1.46;
+}
+
+.continued {
+  margin: 0 0 3.2mm;
+  font-size: 8pt;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--green);
+}
+
+.proof {
+  position: absolute;
+  left: 16mm;
+  right: 13mm;
+  bottom: 16mm;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  border-top: 0.6pt solid var(--green);
+}
+
+.proof div {
+  padding: 3.2mm 3mm 0 0;
+}
+
+.proof div + div {
+  padding-left: 3.5mm;
+  border-left: 0.4pt solid var(--line);
+}
+
+.proof b {
+  display: block;
+  font-family: "Noto Serif", serif;
+  font-size: 11.5pt;
+  font-weight: 700;
+  color: var(--green);
+}
+
+.proof span {
+  display: block;
+  margin-top: 0.6mm;
+  font-size: 8pt;
+  line-height: 1.35;
+  color: var(--muted);
+}
