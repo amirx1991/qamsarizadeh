@@ -13,6 +13,7 @@ ENV PIP_DISABLE_PIP_VERSION_CHECK=1
 RUN pip install --no-cache-dir --timeout 120 --retries 15 -r requirements.txt
 
 COPY backend/ ./
+COPY qamsari-cv.pdf /app/seed-media/cv/qamsari-cv.pdf
 
 # Keep a pristine copy of the current local database and media so first-run
 # named volumes can be seeded with the existing portfolio content.

@@ -16,6 +16,7 @@ if [ -d /app/seed-media ]; then
 fi
 
 python manage.py migrate --noinput
+python manage.py seed_default_cv
 
 if [ "${DJANGO_COLLECTSTATIC:-true}" = "true" ]; then
   python manage.py collectstatic --noinput --clear >/dev/null
