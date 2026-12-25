@@ -25,7 +25,7 @@ docker compose logs -f
 
 | Service  | Role |
 | -------- | ---- |
-| `nginx`  | Public entry point (port `HTTP_PORT`, default `80`). Serves `/_next/static`, `/images`, `/media` directly from disk, proxies `/api`, `/admin`, `/static` to Django and `/` to Next.js. The exact LinkedIn OAuth callback path is proxied to the assistance API configured by `ASSISTANCE_API_UPSTREAM`. Gzip + keepalive enabled; HTML proxying is unbuffered so the loading screen streams immediately. |
+| `nginx`  | Public entry point (port `HTTP_PORT`, default `80`). Serves `/_next/static`, `/images`, `/media` directly from disk, proxies CV routes to Django/Next.js, and serves `api.qamsarizadeh.ir` by proxying to the separate assistance API and frontend upstreams. Gzip + keepalive enabled; HTML proxying is unbuffered so the loading screen streams immediately. |
 | `frontend` | Next.js 16 standalone server. Renders the static shell (fun CSS loading screen) instantly, then streams portfolio data from Django (cached 5 minutes). Publishes static assets into the shared `next_static` volume for nginx. |
 | `backend`  | Django + Gunicorn + WhiteNoise. Uses SQLite on persistent volume `db_data`; uploaded media lives on `media_data` (also served by nginx). On first boot, existing local `db.sqlite3` and `media/` are copied into the volumes; existing data is never overwritten afterwards. |
 
@@ -51,8 +51,8 @@ docker compose exec backend python manage.py createsuperuser
 - Change `DJANGO_SECRET_KEY` and the admin password in `.env`.
 - SQLite is fine for a personal portfolio; for heavier write traffic switch `DATABASE_URL`/Postgres and add the `psycopg` package.
 
-## LinkedIn OAuth callback proxy
+## Assistance app subdomain and LinkedIn OAuth
 
-The LinkedIn OAuth callback is handled by the separate assistance API. Set `ASSISTANCE_API_UPSTREAM` in this project's `.env` to that API's origin (default `http://host.docker.internal:8000` assumes the assistance Compose stack runs on the same host and publishes port 8000). The CV nginx forwards only `/api/v1/linkedin/callback`; all other `/api/` paths continue to Django. If the stacks use separate Docker networks or hosts, use a reachable assistance API origin instead.
+The CV nginx serves `api.qamsarizadeh.ir` from the separate assistance stack: `/api/`, `/webhooks/`, and `/health` go to the assistance API; other paths go to its frontend. Set `ASSISTANCE_API_UPSTREAM` and `ASSISTANCE_FRONTEND_UPSTREAM` in this project's `.env` to reachable origins (the defaults use the host's published ports 8000 and 3000). Point the `api` DNS record to this Docker host. TLS for `https://api.qamsarizadeh.ir` must terminate at this nginx or at the reverse proxy/load balancer in front of it; this Compose nginx itself listens on HTTP port 80. Locally, if another service already occupies port 80, start this Compose project with `HTTP_PORT=8081 docker compose up -d` and test using that port; production should publish port 80 behind the TLS terminator.
 
-In the assistance project's `.env`, set `LINKEDIN_REDIRECT_URI=https://qamsarizadeh.ir/api/v1/linkedin/callback` and register that exact HTTPS URL in the LinkedIn Developer app. The supplied URL had a double slash and plain HTTP; the canonical production callback uses one slash and HTTPS. Put TLS termination in front of this nginx deployment as described above.
+In the assistance project's `.env`, set `LINKEDIN_REDIRECT_URI=https://api.qamsarizadeh.ir/api/v1/linkedin/callback` and `PAIOS_FRONTEND_URL=https://api.qamsarizadeh.ir`; register that exact HTTPS callback URL in the LinkedIn Developer app. The assistance frontend must use `PAIOS_PUBLIC_API_URL=https://api.qamsarizadeh.ir`. The two Compose projects remain independently deployable; start the assistance stack first so its API and frontend are listening on the configured upstream ports.
