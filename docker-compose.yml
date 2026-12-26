@@ -69,10 +69,11 @@ services:
     ports:
       - "${HTTP_PORT:-80}:80"
     environment:
-      ASSISTANCE_API_UPSTREAM: ${ASSISTANCE_API_UPSTREAM:-http://host.docker.internal:8000}
-      ASSISTANCE_FRONTEND_UPSTREAM: ${ASSISTANCE_FRONTEND_UPSTREAM:-http://host.docker.internal:3000}
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
+      ASSISTANCE_API_UPSTREAM: ${ASSISTANCE_API_UPSTREAM:-http://assistance-api:8000}
+      ASSISTANCE_FRONTEND_UPSTREAM: ${ASSISTANCE_FRONTEND_UPSTREAM:-http://assistance-frontend:3000}
+    networks:
+      default: {}
+      assistance_ingress: {}
     volumes:
       - next_static:/var/www/next:ro
       - media_data:/var/www/media:ro
@@ -94,3 +95,8 @@ volumes:
   media_data:
   next_static:
   next_cache:
+
+networks:
+  assistance_ingress:
+    name: cv-assistance-ingress
+    driver: bridge
