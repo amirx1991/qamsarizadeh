@@ -2,6 +2,7 @@
 
 ## Quick start
 
+
 ```bash
 cp .env.example .env
 # edit .env: at least change DJANGO_SECRET_KEY and DJANGO_SUPERUSER_PASSWORD
