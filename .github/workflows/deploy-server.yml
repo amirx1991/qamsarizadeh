@@ -24,12 +24,13 @@ jobs:
   deploy:
     name: Build & Deploy via Docker Compose
     runs-on: ubuntu-latest
+    environment: PROJECT
     env:
       APP_DIR: ${{ vars.SERVER_APP_DIR || '/opt/qamsarizadeh' }}
       FORCE_REBUILD: ${{ inputs.force_rebuild || 'false' }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Validate deployment secrets
         env:
