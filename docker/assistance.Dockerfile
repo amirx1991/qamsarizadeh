@@ -1,6 +1,6 @@
-# syntax=docker/dockerfile:1
+ARG DOCKER_REGISTRY=docker.arvancloud.ir/library
 
-FROM node:22-alpine AS deps
+FROM ${DOCKER_REGISTRY}/node:22-alpine AS deps
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY apps/assistance/package.json apps/assistance/package-lock.json* ./
@@ -11,7 +11,7 @@ RUN if [ -f package-lock.json ]; then \
       npm install --no-audit --no-fund --fetch-retries=5 --fetch-retry-mintimeout=20000 --fetch-retry-maxtimeout=120000; \
     fi
 
-FROM node:22-alpine AS builder
+FROM ${DOCKER_REGISTRY}/node:22-alpine AS builder
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 ARG NEXT_PUBLIC_SITE_URL=https://assistance.qamsarizadeh.ir
@@ -21,7 +21,7 @@ COPY apps/assistance/ ./
 RUN rm -rf .next .env .env.local \
     && npm run build
 
-FROM node:22-alpine AS runner
+FROM ${DOCKER_REGISTRY}/node:22-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \

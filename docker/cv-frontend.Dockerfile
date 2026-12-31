@@ -1,13 +1,13 @@
-# syntax=docker/dockerfile:1
+ARG DOCKER_REGISTRY=docker.arvancloud.ir/library
 
-FROM node:22-alpine AS deps
+FROM ${DOCKER_REGISTRY}/node:22-alpine AS deps
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY apps/cv/frontend/package.json apps/cv/frontend/package-lock.json ./
 ARG NPM_CONFIG_REGISTRY=https://registry.npmjs.org
 RUN npm ci --no-audit --no-fund --fetch-retries=5 --fetch-retry-mintimeout=20000 --fetch-retry-maxtimeout=120000
 
-FROM node:22-alpine AS builder
+FROM ${DOCKER_REGISTRY}/node:22-alpine AS builder
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN apk add --no-cache ca-certificates
@@ -20,7 +20,7 @@ COPY apps/cv/frontend/ ./
 RUN rm -rf .next .env .env.local /app/AGENTS.md \
     && npm run build
 
-FROM node:22-alpine AS runner
+FROM ${DOCKER_REGISTRY}/node:22-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \

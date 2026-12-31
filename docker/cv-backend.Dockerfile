@@ -1,6 +1,6 @@
-# syntax=docker/dockerfile:1
+ARG DOCKER_REGISTRY=docker.arvancloud.ir/library
 
-FROM python:3.12-slim AS builder
+FROM ${DOCKER_REGISTRY}/python:3.12-slim AS builder
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -12,7 +12,7 @@ COPY apps/cv/backend/requirements.txt ./
 ARG PIP_INDEX_URL=https://pypi.org/simple
 RUN pip wheel --wheel-dir=/wheels/dist --timeout 120 --retries 15 -r requirements.txt
 
-FROM python:3.12-slim AS runtime
+FROM ${DOCKER_REGISTRY}/python:3.12-slim AS runtime
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
