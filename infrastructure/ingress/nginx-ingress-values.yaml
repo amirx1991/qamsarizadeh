@@ -1,0 +1,19 @@
+# Helm values for ingress-nginx (install via helm upgrade --install ingress-nginx ingress-nginx/ingress-nginx -n ingress-nginx --create-namespace -f nginx-ingress-values.yaml)
+controller:
+  replicaCount: 2
+  config:
+    use-forwarded-headers: "true"
+    hsts: "true"
+    hsts-include-subdomains: "true"
+    hsts-max-age: "31536000"
+    server-tokens: "false"
+    allow-snippet-annotations: "true"
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  metrics:
+    enabled: true

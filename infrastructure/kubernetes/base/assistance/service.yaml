@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: assistance-service
+  labels:
+    app: assistance
+spec:
+  type: ClusterIP
+  selector:
+    app: assistance
+  ports:
+    - name: http
+      port: 3000
+      targetPort: http
+      protocol: TCP

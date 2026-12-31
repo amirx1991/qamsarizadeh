@@ -1,0 +1,8 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ingress-cv-production.yaml
+  - ingress-assistance-production.yaml
+  - ingress-cv-staging.yaml
+  - ingress-assistance-staging.yaml

@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: assistance-config
+data:
+  NODE_ENV: "production"
+  NEXT_PUBLIC_SITE_URL: "https://assistance.qamsarizadeh.ir"
+  APP_VERSION: "0.1.0"

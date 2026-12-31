@@ -1,0 +1,81 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cv-backend
+  labels:
+    app: cv-backend
+spec:
+  replicas: 1
+  # Single-replica SQLite with ReadWriteOnce PVC uses Recreate to avoid multi-attach deadlocks.
+  # Switch to PostgreSQL (DATABASE_URL) before scaling replicas > 1 with RollingUpdate.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: cv-backend
+  template:
+    metadata:
+      labels:
+        app: cv-backend
+    spec:
+      serviceAccountName: cv-workload
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+        runAsGroup: 1001
+        fsGroup: 1001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: cv-backend
+          image: ghcr.io/amirx1991/qamsarizadeh-cv-backend:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: cv-config
+            - secretRef:
+                name: cv-secrets
+          volumeMounts:
+            - name: db-data
+              mountPath: /data
+            - name: media-data
+              mountPath: /app/media
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          readinessProbe:
+            httpGet:
+              path: /api/v1/health/
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /api/v1/health/
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+      volumes:
+        - name: db-data
+          persistentVolumeClaim:
+            claimName: cv-db-pvc
+        - name: media-data
+          persistentVolumeClaim:
+            claimName: cv-media-pvc

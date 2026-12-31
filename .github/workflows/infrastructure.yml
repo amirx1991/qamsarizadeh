@@ -1,0 +1,45 @@
+name: Infrastructure Validation
+
+on:
+  push:
+    branches: [master, main]
+    paths:
+      - "infrastructure/**"
+      - "docker/**"
+      - "scripts/**"
+      - ".github/workflows/**"
+  pull_request:
+    paths:
+      - "infrastructure/**"
+      - "docker/**"
+      - "scripts/**"
+      - ".github/workflows/**"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate YAML & Kustomize Manifests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PyYAML
+        run: pip install pyyaml
+      - name: Run repository manifest validator
+        run: python scripts/validate-manifests.py
+      - name: Install kustomize
+        uses: imranismail/setup-kustomize@v2
+      - name: Build Kustomize overlays
+        run: |
+          kustomize build infrastructure/kubernetes/base/cv > /dev/null
+          kustomize build infrastructure/kubernetes/base/assistance > /dev/null
+          kustomize build infrastructure/kubernetes/overlays/staging/cv > /dev/null
+          kustomize build infrastructure/kubernetes/overlays/staging/assistance > /dev/null
+          kustomize build infrastructure/kubernetes/overlays/production/cv > /dev/null
+          kustomize build infrastructure/kubernetes/overlays/production/assistance > /dev/null
+          kustomize build infrastructure/ingress > /dev/null
+          kustomize build infrastructure/cert-manager > /dev/null

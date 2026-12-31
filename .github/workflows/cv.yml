@@ -1,0 +1,166 @@
+name: CV CI/CD
+
+on:
+  push:
+    branches: [master, main]
+    paths:
+      - "apps/cv/**"
+      - "docker/cv-*.Dockerfile"
+      - "docker/cv-backend-entrypoint.sh"
+      - ".github/workflows/cv.yml"
+  pull_request:
+    paths:
+      - "apps/cv/**"
+      - "docker/cv-*.Dockerfile"
+      - "docker/cv-backend-entrypoint.sh"
+      - ".github/workflows/cv.yml"
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target deployment environment"
+        required: true
+        default: "staging"
+        type: choice
+        options:
+          - staging
+          - production
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  REGISTRY: ghcr.io
+  FRONTEND_IMAGE: ghcr.io/${{ github.repository_owner }}/qamsarizadeh-cv-frontend
+  BACKEND_IMAGE: ghcr.io/${{ github.repository_owner }}/qamsarizadeh-cv-backend
+
+jobs:
+  backend-test:
+    name: CV Backend Tests & Security Check
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/cv/backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: apps/cv/backend/requirements.txt
+      - name: Install dependencies
+        run: pip install -r requirements.txt pip-audit
+      - name: Django system check
+        run: python manage.py check
+      - name: Run Django tests
+        run: python manage.py test api --verbosity=2
+      - name: Dependency audit (non-blocking warning report)
+        continue-on-error: true
+        run: pip-audit -r requirements.txt
+
+  frontend-test:
+    name: CV Frontend Lint, Typecheck & Test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/cv/frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/cv/frontend/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Typecheck
+        run: npx tsc --noEmit
+      - name: Unit tests
+        run: npm test
+      - name: Dependency audit
+        continue-on-error: true
+        run: npm audit --audit-level=high
+      - name: Production build check
+        env:
+          NEXT_PUBLIC_API_URL: https://qamsarizadeh.ir
+          NEXT_PUBLIC_SITE_URL: https://qamsarizadeh.ir
+        run: npm run build
+
+  build-and-push:
+    name: Build & Push CV Images
+    if: github.event_name != 'pull_request'
+    needs: [backend-test, frontend-test]
+    runs-on: ubuntu-latest
+    outputs:
+      image_tag: ${{ steps.meta.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set image tag
+        id: meta
+        run: echo "tag=sha-${GITHUB_SHA::12}" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push cv-backend
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/cv-backend.Dockerfile
+          push: true
+          tags: |
+            ${{ env.BACKEND_IMAGE }}:${{ steps.meta.outputs.tag }}
+            ${{ env.BACKEND_IMAGE }}:latest
+          cache-from: type=gha,scope=cv-backend
+          cache-to: type=gha,mode=max,scope=cv-backend
+      - name: Build and push cv-frontend
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/cv-frontend.Dockerfile
+          push: true
+          build-args: |
+            NEXT_PUBLIC_API_URL=https://qamsarizadeh.ir
+            NEXT_PUBLIC_SITE_URL=https://qamsarizadeh.ir
+          tags: |
+            ${{ env.FRONTEND_IMAGE }}:${{ steps.meta.outputs.tag }}
+            ${{ env.FRONTEND_IMAGE }}:latest
+          cache-from: type=gha,scope=cv-frontend
+          cache-to: type=gha,mode=max,scope=cv-frontend
+
+  deploy:
+    name: Deploy CV to Kubernetes
+    if: github.event_name != 'pull_request' && vars.ENABLE_K8S_DEPLOY == 'true'
+    needs: [build-and-push]
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment || 'staging' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up kubectl
+        uses: azure/setup-kubectl@v4
+      - name: Configure kubeconfig
+        env:
+          KUBE_CONFIG_DATA: ${{ secrets.KUBE_CONFIG_DATA }}
+        run: |
+          mkdir -p "$HOME/.kube"
+          printf "%s" "$KUBE_CONFIG_DATA" | base64 -d > "$HOME/.kube/config"
+          chmod 600 "$HOME/.kube/config"
+      - name: Deploy CV overlay
+        env:
+          TARGET_ENV: ${{ inputs.environment || 'staging' }}
+          IMAGE_TAG: ${{ needs.build-and-push.outputs.image_tag }}
+        run: |
+          if [ "$TARGET_ENV" = "production" ]; then
+            NS="qamsari-cv-prod"
+          else
+            NS="qamsari-cv-staging"
+          fi
+          kubectl apply -k "infrastructure/kubernetes/overlays/${TARGET_ENV}/cv"
+          kubectl -n "$NS" set image deployment/cv-backend cv-backend="${{ env.BACKEND_IMAGE }}:${IMAGE_TAG}"
+          kubectl -n "$NS" set image deployment/cv-frontend cv-frontend="${{ env.FRONTEND_IMAGE }}:${IMAGE_TAG}"
+          kubectl -n "$NS" rollout status deployment/cv-backend --timeout=180s
+          kubectl -n "$NS" rollout status deployment/cv-frontend --timeout=180s

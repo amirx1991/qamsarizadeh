@@ -1,0 +1,62 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: cv-sqlite-backup
+spec:
+  schedule: "0 2 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 7
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          serviceAccountName: cv-workload
+          automountServiceAccountToken: false
+          restartPolicy: OnFailure
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1001
+            runAsGroup: 1001
+            fsGroup: 1001
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: backup
+              image: python:3.12-slim
+              command:
+                - python
+                - -c
+                - |
+                  import sqlite3, datetime, pathlib
+                  src = pathlib.Path("/data/db.sqlite3")
+                  dst_dir = pathlib.Path("/backups")
+                  dst_dir.mkdir(parents=True, exist_ok=True)
+                  if src.exists():
+                      ts = datetime.datetime.utcnow().strftime("%Y%m%dT%H%M%SZ")
+                      dst = dst_dir / f"db-{ts}.sqlite3"
+                      with sqlite3.connect(src) as s, sqlite3.connect(dst) as d:
+                          s.backup(d)
+                      print(f"Backed up to {dst}")
+                  else:
+                      print("No SQLite DB found, skipping.")
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - ALL
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 64Mi
+                limits:
+                  cpu: 200m
+                  memory: 128Mi
+              volumeMounts:
+                - name: db-data
+                  mountPath: /data
+                  readOnly: true
+          volumes:
+            - name: db-data
+              persistentVolumeClaim:
+                claimName: cv-db-pvc

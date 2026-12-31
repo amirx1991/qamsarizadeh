@@ -1,13 +1,23 @@
-backend/.venv/
-backend/db.sqlite3
-backend/media/
-backend/staticfiles/
-backend/.env
-frontend/node_modules/
-frontend/.next/
-frontend/.env
-frontend/.env.local
+# Python / Django
+apps/cv/backend/.venv/
+apps/cv/backend/db.sqlite3
+apps/cv/backend/media/
+apps/cv/backend/staticfiles/
+apps/cv/backend/.env
 __pycache__/
 *.pyc
+
+# Node / Next.js
+apps/cv/frontend/node_modules/
+apps/cv/frontend/.next/
+apps/cv/frontend/.env
+apps/cv/frontend/.env.local
+apps/assistance/node_modules/
+apps/assistance/.next/
+apps/assistance/.env
+apps/assistance/.env.local
+
+# General
 .DS_Store
 .env
+backups/

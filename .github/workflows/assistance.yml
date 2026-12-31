@@ -1,0 +1,128 @@
+name: Assistance CI/CD
+
+on:
+  push:
+    branches: [master, main]
+    paths:
+      - "apps/assistance/**"
+      - "docker/assistance.Dockerfile"
+      - ".github/workflows/assistance.yml"
+  pull_request:
+    paths:
+      - "apps/assistance/**"
+      - "docker/assistance.Dockerfile"
+      - ".github/workflows/assistance.yml"
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target deployment environment"
+        required: true
+        default: "staging"
+        type: choice
+        options:
+          - staging
+          - production
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  REGISTRY: ghcr.io
+  ASSISTANCE_IMAGE: ghcr.io/${{ github.repository_owner }}/qamsarizadeh-assistance
+
+jobs:
+  test:
+    name: Assistance Lint, Typecheck & Test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/assistance
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install --no-audit --no-fund
+          fi
+      - name: Lint
+        run: npm run lint
+      - name: Typecheck
+        run: npx tsc --noEmit
+      - name: Unit tests
+        run: npm test
+      - name: Dependency audit
+        continue-on-error: true
+        run: npm audit --audit-level=high
+      - name: Production build check
+        env:
+          NEXT_PUBLIC_SITE_URL: https://assistance.qamsarizadeh.ir
+        run: npm run build
+
+  build-and-push:
+    name: Build & Push Assistance Image
+    if: github.event_name != 'pull_request'
+    needs: [test]
+    runs-on: ubuntu-latest
+    outputs:
+      image_tag: ${{ steps.meta.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set image tag
+        id: meta
+        run: echo "tag=sha-${GITHUB_SHA::12}" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push assistance
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/assistance.Dockerfile
+          push: true
+          build-args: |
+            NEXT_PUBLIC_SITE_URL=https://assistance.qamsarizadeh.ir
+          tags: |
+            ${{ env.ASSISTANCE_IMAGE }}:${{ steps.meta.outputs.tag }}
+            ${{ env.ASSISTANCE_IMAGE }}:latest
+          cache-from: type=gha,scope=assistance
+          cache-to: type=gha,mode=max,scope=assistance
+
+  deploy:
+    name: Deploy Assistance to Kubernetes
+    if: github.event_name != 'pull_request' && vars.ENABLE_K8S_DEPLOY == 'true'
+    needs: [build-and-push]
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment || 'staging' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up kubectl
+        uses: azure/setup-kubectl@v4
+      - name: Configure kubeconfig
+        env:
+          KUBE_CONFIG_DATA: ${{ secrets.KUBE_CONFIG_DATA }}
+        run: |
+          mkdir -p "$HOME/.kube"
+          printf "%s" "$KUBE_CONFIG_DATA" | base64 -d > "$HOME/.kube/config"
+          chmod 600 "$HOME/.kube/config"
+      - name: Deploy Assistance overlay
+        env:
+          TARGET_ENV: ${{ inputs.environment || 'staging' }}
+          IMAGE_TAG: ${{ needs.build-and-push.outputs.image_tag }}
+        run: |
+          if [ "$TARGET_ENV" = "production" ]; then
+            NS="qamsari-assistance-prod"
+          else
+            NS="qamsari-assistance-staging"
+          fi
+          kubectl apply -k "infrastructure/kubernetes/overlays/${TARGET_ENV}/assistance"
+          kubectl -n "$NS" set image deployment/assistance assistance="${{ env.ASSISTANCE_IMAGE }}:${IMAGE_TAG}"
+          kubectl -n "$NS" rollout status deployment/assistance --timeout=180s

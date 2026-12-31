@@ -1,0 +1,26 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: assistance-ingress-staging
+  namespace: qamsari-assistance-staging
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-staging
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "10m"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - staging-assistance.qamsarizadeh.ir
+      secretName: assistance-staging-tls
+  rules:
+    - host: staging-assistance.qamsarizadeh.ir
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: assistance-service
+                port:
+                  number: 3000

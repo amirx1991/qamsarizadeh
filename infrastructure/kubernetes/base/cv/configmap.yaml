@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cv-config
+data:
+  NODE_ENV: "production"
+  API_INTERNAL_URL: "http://cv-backend-service:8000"
+  INTERNAL_ORIGIN: "http://cv-backend-service:8000"
+  DJANGO_DEBUG: "false"
+  DJANGO_BEHIND_PROXY: "true"
+  DJANGO_SECURE_SSL: "true"
+  SQLITE_PATH: "/data/db.sqlite3"
+  GUNICORN_WORKERS: "2"
+  GUNICORN_THREADS: "2"
+  GITHUB_USERNAME: "amirx1991"
+  PUBLIC_BASE_URL: "https://qamsarizadeh.ir"
+  DJANGO_ALLOWED_HOSTS: "qamsarizadeh.ir,www.qamsarizadeh.ir,cv-backend-service,localhost,127.0.0.1"
+  CORS_ORIGINS: "https://qamsarizadeh.ir"
+  CSRF_TRUSTED_ORIGINS: "https://qamsarizadeh.ir"
