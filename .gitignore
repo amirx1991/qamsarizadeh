@@ -20,4 +20,5 @@ apps/assistance/.env.local
 # General
 .DS_Store
 .env
+.github-actions.env
 backups/
