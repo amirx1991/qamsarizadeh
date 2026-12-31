@@ -1,0 +1,129 @@
+name: Deploy to Server
+
+on:
+  push:
+    branches:
+      - master
+      - main
+  workflow_dispatch:
+    inputs:
+      force_rebuild:
+        description: "Rebuild Docker images without cache"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-server
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build & Deploy via Docker Compose
+    runs-on: ubuntu-latest
+    env:
+      APP_DIR: ${{ vars.SERVER_APP_DIR || '/opt/qamsarizadeh' }}
+      FORCE_REBUILD: ${{ inputs.force_rebuild || 'false' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate deployment secrets
+        env:
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
+          SERVER_USER: ${{ secrets.SERVER_USER }}
+          SERVER_PASSWORD: ${{ secrets.SERVER_PASSWORD }}
+          SERVER_SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
+        run: |
+          if [ -z "$SERVER_HOST" ] || [ -z "$SERVER_USER" ]; then
+            echo "ERROR: SERVER_HOST and SERVER_USER secrets must be configured in GitHub repository secrets." >&2
+            exit 1
+          fi
+          if [ -z "$SERVER_SSH_KEY" ] && [ -z "$SERVER_PASSWORD" ]; then
+            echo "ERROR: Set either SERVER_SSH_KEY (recommended) or SERVER_PASSWORD in GitHub repository secrets." >&2
+            exit 1
+          fi
+
+      - name: Package application archive
+        run: |
+          tar -czf release.tar.gz \
+            --exclude='.git' \
+            --exclude='.env' \
+            --exclude='node_modules' \
+            --exclude='.next' \
+            --exclude='__pycache__' \
+            --exclude='*.pyc' \
+            --exclude='.venv' \
+            --exclude='release.tar.gz' \
+            .
+
+      - name: Upload release archive to server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          password: ${{ secrets.SERVER_PASSWORD }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          port: ${{ secrets.SERVER_PORT || 22 }}
+          source: "release.tar.gz"
+          target: "/tmp"
+          overwrite: true
+
+      - name: Deploy on server via SSH
+        uses: appleboy/ssh-action@v1.2.0
+        env:
+          APP_DIR: ${{ env.APP_DIR }}
+          FORCE_REBUILD: ${{ env.FORCE_REBUILD }}
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          password: ${{ secrets.SERVER_PASSWORD }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          port: ${{ secrets.SERVER_PORT || 22 }}
+          envs: APP_DIR,FORCE_REBUILD
+          script_stop: true
+          script: |
+            set -euo pipefail
+
+            if ! command -v docker >/dev/null 2>&1; then
+              echo "ERROR: Docker is not installed on the server." >&2
+              exit 1
+            fi
+
+            if ! docker compose version >/dev/null 2>&1; then
+              echo "ERROR: Docker Compose v2 plugin is not installed on the server." >&2
+              exit 1
+            fi
+
+            mkdir -p "$APP_DIR"
+            tar -xzf /tmp/release.tar.gz -C "$APP_DIR"
+            rm -f /tmp/release.tar.gz
+
+            cd "$APP_DIR"
+
+            if [ ! -f .env ] && [ -f .env.example ]; then
+              cp .env.example .env
+              echo "WARNING: Created .env from .env.example. Update secrets in $APP_DIR/.env!"
+            fi
+
+            if [ "$FORCE_REBUILD" = "true" ]; then
+              docker compose build --no-cache
+            fi
+
+            docker compose up -d --build --remove-orphans
+
+            echo "=== Container status ==="
+            docker compose ps
+
+            HTTP_PORT="$(grep -E '^HTTP_PORT=' .env 2>/dev/null | cut -d= -f2 || true)"
+            HTTP_PORT="${HTTP_PORT:-80}"
+
+            echo "=== Health check (port ${HTTP_PORT}) ==="
+            curl --fail --silent --show-error --retry 10 --retry-delay 5 "http://127.0.0.1:${HTTP_PORT}/nginx-health"
+            echo ""
+
+            docker image prune -f
+            echo "Deployment completed successfully."
