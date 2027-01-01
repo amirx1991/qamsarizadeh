@@ -84,7 +84,7 @@ export function FunLoading() {
         </div>
 
         <p className="mt-6 font-mono text-[10px] uppercase tracking-[0.32em] text-muted">
-          Qamsarizade · booting the good stuff
+          Qamsarizadeh · booting the good stuff
         </p>
       </div>
     </div>

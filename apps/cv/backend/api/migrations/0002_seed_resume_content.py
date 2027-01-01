@@ -13,7 +13,7 @@ def seed_content(apps, schema_editor):
     profile, _ = SiteProfile.objects.update_or_create(
         pk=1,
         defaults={
-            "name": "Amirhossein Qamsarizade",
+            "name": "Amirhossein Qamsarizadeh",
             "title": "Senior Full-Stack Engineer",
             "tagline": "11 years · Django and React.js · Python",
             "bio": (

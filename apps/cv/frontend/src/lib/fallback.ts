@@ -5,7 +5,7 @@ const years = yearsOfExperience();
 
 /** Used when the Django API is unreachable during local dev or build. */
 export const FALLBACK_PROFILE: SiteProfile = {
-  name: "Amirhossein Qamsarizade",
+  name: "Amirhossein Qamsarizadeh",
   title: "Senior Full-Stack Engineer",
   tagline: `${years}+ years · Django and React.js · Python`,
   bio: "Portfolio API unreachable — start the Django backend on port 8000.",

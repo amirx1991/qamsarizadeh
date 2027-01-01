@@ -12,7 +12,7 @@ def sync_pdf_content(apps, schema_editor):
     profile, _ = SiteProfile.objects.update_or_create(
         pk=1,
         defaults={
-            "name": "Amirhossein Qamsarizade",
+            "name": "Amirhossein Qamsarizadeh",
             "title": "Full-Stack Developer",
             "tagline": "11+ years · Django · React.js · Production systems",
             "bio": (

@@ -19,8 +19,8 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://qamsarizadeh.ir";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Amirhossein Qamsarizade — Senior Full-Stack Engineer",
-    template: "%s | Amirhossein Qamsarizade",
+    default: "Amirhossein Qamsarizadeh — Senior Full-Stack Engineer",
+    template: "%s | Amirhossein Qamsarizadeh",
   },
   description:
     "11+ years · Django & React · bento portfolio — healthcare platforms, trading systems, and production Kubernetes.",
@@ -30,14 +30,14 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     url: SITE_URL,
-    title: "Amirhossein Qamsarizade — Senior Full-Stack Engineer",
+    title: "Amirhossein Qamsarizadeh — Senior Full-Stack Engineer",
     description:
       "Portfolio and CV featuring healthcare platforms, trading systems, and production Kubernetes engineering.",
     siteName: "qamsarizadeh.ir",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Amirhossein Qamsarizade — Senior Full-Stack Engineer",
+    title: "Amirhossein Qamsarizadeh — Senior Full-Stack Engineer",
     description:
       "Portfolio and CV featuring healthcare platforms, trading systems, and production Kubernetes engineering.",
   },
