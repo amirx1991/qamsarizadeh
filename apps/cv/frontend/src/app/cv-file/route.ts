@@ -30,8 +30,10 @@ export async function GET() {
   return new Response(buffer, {
     headers: {
       "Content-Type": "application/pdf",
+      "Content-Length": String(buffer.byteLength),
+      "Accept-Ranges": "bytes",
       "Content-Disposition": `inline; filename="${meta.filename}"`,
-      "Cache-Control": "public, max-age=300",
+      "Cache-Control": "public, max-age=3600",
     },
   });
 }
