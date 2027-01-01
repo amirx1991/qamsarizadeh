@@ -26,7 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: PROJECT
     env:
-      APP_DIR: ${{ vars.SERVER_APP_DIR || '/opt/qamsarizadeh' }}
+      APP_DIR: ${{ vars.SERVER_APP_DIR || '/root/project' }}
       FORCE_REBUILD: ${{ inputs.force_rebuild || 'false' }}
     steps:
       - name: Checkout repository
